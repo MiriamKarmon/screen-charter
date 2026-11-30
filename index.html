@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>עולים בקודש - ת"ת ממ"ד שלום רמת גן</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="hero-inner">
+    <div class="logo-badge"><img src="logo.png" alt="לוגו ת&quot;ת ממ&quot;ד שלום רמת גן"></div>
+    <h1 id="title"></h1>
+    <div class="school" id="schoolName"></div>
+    <div class="charter-name" id="charterName"></div>
+    <p class="sub" id="subtitle"></p>
+    <div class="total"><span id="totalSigned">0</span> <small>הורים כבר חתמו</small></div>
+    <a href="#sign" class="btn big">אני רוצה לחתום ✍️</a>
+  </div>
+</header>
+
+<main>
+  <section class="card" id="charter">
+    <h2 id="charterHeading"></h2>
+    <p class="intro" id="charterIntro"></p>
+    <ol class="rules" id="rules"></ol>
+    <p class="closing" id="charterClosing"></p>
+    <p class="more"><a class="btn" href="research.html">📚 הגישה המחקרית שמאחורי האמנה</a></p>
+  </section>
+
+  <section class="card" id="race">
+    <h2>המירוץ ל־100% 🏁</h2>
+    <p class="intro" id="prizeText"></p>
+    <div id="winner" class="winner" hidden></div>
+    <div id="bars" class="bars"><p class="loading">טוען התקדמות…</p></div>
+  </section>
+
+  <section class="card" id="sign">
+    <h2>חתימה על האמנה</h2>
+    <form id="form" novalidate autocomplete="off">
+      <fieldset>
+        <legend>פרטי הילד/ה</legend>
+        <div class="row">
+          <label>שם פרטי<input name="childFirst" required autocomplete="off"></label>
+          <label>שם משפחה<input name="childLast" required autocomplete="off"></label>
+        </div>
+        <label>כיתה
+          <select name="class" id="classSelect" required><option value="">בחרו כיתה…</option></select>
+        </label>
+      </fieldset>
+      <fieldset>
+        <legend>פרטי ההורה</legend>
+        <div class="row">
+          <label>שם פרטי<input name="parentFirst" required autocomplete="given-name"></label>
+          <label>שם משפחה<input name="parentLast" required autocomplete="family-name"></label>
+        </div>
+        <label>מספר טלפון
+          <input name="phone" type="tel" inputmode="tel" dir="ltr" placeholder="05X-XXXXXXX" required autocomplete="tel">
+        </label>
+      </fieldset>
+      <input name="website" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <fieldset>
+        <legend>חתימה</legend>
+        <p class="hint">חותמים עם האצבע (או העכבר) בתוך המסגרת</p>
+        <div class="pad-wrap"><canvas id="pad"></canvas><span class="pad-ph" id="padPh">חתמו כאן</span></div>
+        <button type="button" class="link" id="clearPad">ניקוי חתימה</button>
+      </fieldset>
+      <label class="check"><input type="checkbox" name="agree" required> קראתי ואני מסכים/ה לאמנה, ומאשר/ת שהשם של הילד/ה יופיע בקיר החותמים. שאר הפרטים נשמרים אצל בית הספר בלבד</label>
+      <p class="error" id="error" role="alert" hidden></p>
+      <button class="btn big" id="submitBtn" type="submit">שליחת החתימה</button>
+    </form>
+    <div id="thanks" class="thanks" hidden>
+      <div class="big-emoji">🎉</div>
+      <h3>תודה רבה, החתימה נקלטה!</h3>
+      <p id="thanksClass"></p>
+      <p>שתפו את הקישור עם הורים נוספים מהכיתה, כל חתימה מקרבת אותנו ל־100%.</p>
+      <button class="btn" id="shareBtn" type="button">שיתוף בוואטסאפ</button>
+    </div>
+  </section>
+  <section class="card" id="wallCard">
+    <h2>החותמים שלנו 💙</h2>
+    <p class="wall-count" id="wallCount"></p>
+    <div class="wall" id="wall"><span class="loading">טוען…</span></div>
+  </section>
+</main>
+<div id="toasts" aria-live="polite"></div>
+<footer>שם הילד/ה וכיתה מוצגים בקיר החותמים. הטלפון ושם ההורה נשמרים בטבלה פרטית של בית הספר בלבד.</footer>
+
+<script src="settings.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
