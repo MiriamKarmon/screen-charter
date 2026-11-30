@@ -159,7 +159,8 @@
         $('thanksClass').textContent = res.duplicate ? 'החתימה של ' + v.childFirst + ' כבר קיימת אצלנו, תודה!' : 'כיתה ' + v.class + ' התקדמה בזכותכם 💜';
         $('thanks').scrollIntoView({ block: 'center' });
         load();
-      } else showError((res && res.error) || 'משהו השתבש. נסו שוב בעוד רגע.');
+      } else if (res && res.already) showError('כבר נחתם: עבור ' + v.childFirst + ' ' + v.childLast + ' בכיתה ' + v.class + ' כבר התקבלה חתימה.');
+      else showError((res && res.error) || 'משהו השתבש. נסו שוב בעוד רגע.');
     };
     if (demo) { setTimeout(function () { done({ ok: true }); }, 500); return; }
     fetch(S.SCRIPT_URL, { method: 'POST', body: JSON.stringify(v) })
