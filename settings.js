@@ -6,7 +6,7 @@ window.SETTINGS = {
 
   /* הכתובת שמקבלים מ-Google אחרי פרסום הסקריפט (שלב 8 בהוראות).
      כל עוד היא ריקה, האתר מציג נתוני דוגמה ולא שומר חתימות. */
-  SCRIPT_URL: "",
+  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyURLlrx8NFPe3iHLshRlvn1mMHZRFe0FBzjBwBCt7kC0NE1xlL0EGzop871ySm5hULjA/exec",
 
   SCHOOL_NAME: "ת\"ת ממ\"ד שלום רמת גן",
   TITLE: "עולים בקודש",
