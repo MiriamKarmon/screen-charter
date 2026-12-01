@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>בדיקת חיבור</title>
+<style>body{font-family:Arial,sans-serif;max-width:760px;margin:20px auto;padding:0 14px;line-height:1.5}pre{background:#f3f3f3;padding:10px;border-radius:8px;white-space:pre-wrap;word-break:break-all;direction:ltr;text-align:left;max-height:220px;overflow:auto}input{width:100%;padding:8px;margin:4px 0 10px;direction:ltr}button{padding:10px 18px;font-size:1rem}.ok{color:#0a7a3d}.bad{color:#b00020}</style>
+</head>
+<body>
+<h2>בדיקת חיבור לשרת</h2>
+<p>לוחצים על הכפתור ושולחים צילום מסך של כל הדף. הדף רק קורא נתונים ולא משנה כלום. אחרי הבדיקה אפשר למחוק את הקובץ diag.html מ-GitHub.</p>
+<label>כיתה (למשל ה2)<input id="c"></label>
+<label>קוד הכיתה (מעמודה C בגיליון)<input id="k"></label>
+<button id="go">הרצת בדיקה</button>
+<div id="out"></div>
+<script src="settings.js"></script>
+<script>
+(function(){
+  var S=window.SETTINGS||{}, url=S.SCRIPT_URL||'';
+  var q={};location.search.replace(/^\?/,'').split('&').forEach(function(p){var a=p.split('=');if(a[0])q[a[0]]=decodeURIComponent(a[1]||'')});
+  document.getElementById('c').value=q.c||'';document.getElementById('k').value=q.k||'';
+  var out=document.getElementById('out');
+  function add(title,cls,text){var d=document.createElement('div');d.innerHTML='<h3 class="'+cls+'"></h3><pre></pre>';d.firstChild.textContent=title;d.lastChild.textContent=text;out.appendChild(d)}
+  function run(name,query){
+    var u=url+(url.indexOf('?')<0?'?':'&')+query+'&t='+Date.now();
+    return fetch(u).then(function(r){var ct=r.headers.get('content-type')||'';return r.text().then(function(t){
+      var json=true;try{JSON.parse(t)}catch(e){json=false}
+      add(name+': '+(r.status)+' '+(json?'JSON תקין':'לא JSON'),json?'ok':'bad','content-type: '+ct+'\n'+t.slice(0,500));
+    })}).catch(function(e){add(name+': נכשל ברשת','bad',String(e))});
+  }
+  document.getElementById('go').onclick=function(){
+    out.innerHTML='';
+    var h=location.href.split('?')[0];
+    add('כתובת SCRIPT_URL ב-settings.js',url?'ok':'bad',url||'(ריק! האתר במצב דוגמה)');
+    if(!url)return;
+    var c=encodeURIComponent(document.getElementById('c').value.trim()),k=encodeURIComponent(document.getElementById('k').value.trim());
+    run('1. נתוני התקדמות','action=stats')
+    .then(function(){return run('2. גרסת הקוד בשרת','action=version')})
+    .then(function(){return run('3. דף כיתה (קוד בלבד, כתובת באנגלית)','action=class&k='+k)})
+    .then(function(){return run('4. דף כיתה (עם שם הכיתה בעברית)','action=class&c='+c+'&k='+k)});
+  };
+})();
+</script>
+</body></html>

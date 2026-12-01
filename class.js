@@ -29,16 +29,24 @@
     if (!list.length && !(d.hidden > 0)) box.innerHTML = '<span class="loading">עדיין אין חותמים</span>';
   }
   var DEMO = { ok: true, name: 'ה1', size: 30, signed: 17, families: ['כהן','לוי','פרידמן','אברהם','ביטון','שפירא','גולדשטיין','מזרחי','רוזן','אזולאי','דהן','קליין','חדד','פרץ','סגל','בר','אוחנה'].map(function (l, i) { return { l: l }; }) };
+  function ask(extra) {
+    return fetch(S.SCRIPT_URL + (S.SCRIPT_URL.indexOf('?') < 0 ? '?' : '&') + 'action=class&k=' + encodeURIComponent(key) + extra + '&t=' + Date.now())
+      .then(function (r) { return r.text(); })
+      .then(function (t) { try { return JSON.parse(t); } catch (e) { return { notJson: true }; } });
+  }
   function load() {
     if (demo) { render(DEMO); return; }
-    if (!cn || !key) return fail('הקישור לא תקין. בקשו את הקישור מהקבוצה של הכיתה.');
-    fetch(S.SCRIPT_URL + (S.SCRIPT_URL.indexOf('?') < 0 ? '?' : '&') + 'action=class&c=' + encodeURIComponent(cn) + '&k=' + encodeURIComponent(key) + '&t=' + Date.now())
-      .then(function (r) { return r.text(); })
-      .then(function (t) {
-        var d; try { d = JSON.parse(t); } catch (e) { return fail('השרת החזיר תשובה לא צפויה (בדקו את הרשאות הפריסה ב-Apps Script וש-SCRIPT_URL נכון).'); }
-        try { render(d); } catch (e) { fail('שגיאה בהצגת הדף: ' + (e && e.message)); }
-      })
-      .catch(function () { fail('אין חיבור לשרת. נסו לרענן.'); });
+    if (!key) return fail('הקישור לא תקין. בקשו את הקישור מהקבוצה של הכיתה.');
+    /* ניסיון ראשון: לפי הקוד בלבד (כתובת באנגלית בלבד). אם השרת ישן או נכשל, ניסיון שני עם שם הכיתה. */
+    ask('').catch(function () { return { netFail: true }; }).then(function (d) {
+      if (d && d.ok) return d;
+      if (!cn) return d;
+      return ask('&c=' + encodeURIComponent(cn)).catch(function () { return { netFail: true }; }).then(function (d2) { return (d2 && d2.ok) ? d2 : (d && d.netFail && d2 && d2.netFail ? d2 : (d2 && !d2.netFail ? d2 : d)); });
+    }).then(function (d) {
+      if (d && d.netFail) return fail('אין חיבור לשרת. נסו לרענן. (אם זה ממשיך: ייתכן שהשרת של Google החזיר שגיאה, בדקו את הפריסה.)');
+      if (d && d.notJson) return fail('השרת החזיר תשובה לא צפויה (בדקו את הרשאות הפריסה ב-Apps Script וש-SCRIPT_URL נכון).');
+      try { render(d); } catch (e) { fail('שגיאה בהצגת הדף: ' + (e && e.message)); }
+    });
   }
   load();
   if (!demo) setInterval(load, 15000);
