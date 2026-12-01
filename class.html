@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>דף הכיתה - האמנה</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero small">
+  <div class="hero-inner">
+    <div class="logo-badge sm"><img src="logo.png" alt="לוגו ת&quot;ת ממ&quot;ד שלום רמת גן"></div>
+    <h1 id="classTitle">הכיתה שלנו</h1>
+    <p class="sub">יוצרים קהילה מוגנת - יחד!</p>
+  </div>
+</header>
+<main>
+  <section class="card class-card" id="classCard">
+    <p class="loading" id="classMsg">טוען…</p>
+    <div id="classBody" hidden>
+      <div class="ring-wrap">
+        <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+          <circle class="ring-bg" cx="60" cy="60" r="52"></circle>
+          <circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"></circle>
+        </svg>
+        <div class="ring-text"><b id="ringPct">0%</b><span id="ringCount"></span></div>
+      </div>
+      <p class="winner" id="classWin" hidden></p>
+      <a class="btn big" id="classSign" href="index.html#sign">אני רוצה לחתום ✍️</a>
+    </div>
+  </section>
+  <section class="card" id="famCard" hidden>
+    <h2>המשפחות שחתמו 💙</h2>
+    <p class="wall-count" id="famCount"></p>
+    <div class="wall" id="fams"></div>
+  </section>
+</main>
+<footer>הקישור הזה מיועד לקבוצת הכיתה בלבד. נא לא להפיץ אותו מחוץ לה.</footer>
+<script src="settings.js"></script>
+<script src="class.js"></script>
+</body>
+</html>

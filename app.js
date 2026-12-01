@@ -12,6 +12,7 @@
   $('charterIntro').textContent = S.CHARTER_INTRO; $('charterIntro').hidden = !S.CHARTER_INTRO;
   $('charterClosing').textContent = S.CHARTER_CLOSING;
   $('prizeText').textContent = S.PRIZE_TEXT;
+  $('submitLine').textContent = S.SUBMIT_LINE;
   document.title = S.TITLE + ' - ' + S.SCHOOL_NAME;
   S.RULES.forEach(function (r) {
     var li = document.createElement('li');
@@ -26,45 +27,30 @@
   /* ---------- התקדמות ---------- */
   var classNames = S.CLASSES.slice();
   function fillSelect(names) {
-    var sel = $('classSelect'), cur = sel.value;
+    var sel = $('classSelect'), cur = sel.value || preClass;
     sel.innerHTML = '<option value="">בחרו כיתה…</option>';
     names.forEach(function (n) {
       var o = document.createElement('option'); o.value = n; o.textContent = 'כיתה ' + n; sel.appendChild(o);
     });
     sel.value = cur;
   }
+  var qs = {}; location.search.replace(/^\?/, '').split('&').forEach(function (p) { var x = p.split('='); if (x[0]) qs[x[0]] = decodeURIComponent((x[1] || '').replace(/\+/g, ' ')); });
+  var preClass = qs.c || '';
   fillSelect(classNames);
 
   function niceClass(n) { return n.length > 1 ? n.charAt(0) + "'" + n.slice(1) : n; }
-  var seen = null, toastQ = [], toasting = false;
-  function toast(msg) {
-    toastQ.push(msg); if (toasting) return; toasting = true;
-    (function next() {
-      var m = toastQ.shift(); if (!m) { toasting = false; return; }
-      var t = document.createElement('div'); t.className = 'toast'; t.textContent = m; $('toasts').appendChild(t);
-      requestAnimationFrame(function () { requestAnimationFrame(function () { t.classList.add('show'); }); });
-      setTimeout(function () { t.classList.remove('show'); setTimeout(function () { t.remove(); next(); }, 500); }, 4200);
-    })();
-  }
-  function renderWall(signers) {
-    var wall = $('wall'), isNew = {};
-    var list = signers || [];
-    if (seen) list.forEach(function (s) { if (!seen[s.k]) { isNew[s.k] = 1; toast('🎈 ' + s.f + ' התווסף/ה לכיתה ' + niceClass(s.c)); } });
-    seen = {}; list.forEach(function (s) { seen[s.k] = 1; });
-    $('wallCount').textContent = list.length ? 'כבר ' + list.length + ' ילדים בקיר, ועוד בדרך' : 'היו הראשונים לחתום!';
-    wall.innerHTML = '';
-    list.forEach(function (s) {
-      var c = document.createElement('span'); c.className = 'chip' + (isNew[s.k] ? ' new' : '');
-      c.textContent = s.n; var sm = document.createElement('small'); sm.textContent = s.c; c.appendChild(sm); wall.appendChild(c);
-    });
-    if (!list.length) wall.innerHTML = '<span class="loading">עדיין אין חותמים</span>';
-  }
   function render(data) {
-    renderWall(data.signers);
     var list = data.classes || [];
     classNames = list.map(function (c) { return c.name; });
     fillSelect(classNames);
     $('totalSigned').textContent = data.total || 0;
+    var schoolTotal = list.reduce(function (s, c) { return s + (c.size || 0); }, 0);
+    if (schoolTotal > 0) {
+      var sp = Math.min(100, Math.floor((data.total || 0) * 100 / schoolTotal));
+      $('schoolPctNum').textContent = sp + '%';
+      $('schoolPct').hidden = false;
+      requestAnimationFrame(function () { requestAnimationFrame(function () { $('schoolPctFill').style.width = sp + '%'; }); });
+    }
     var winner = null;
     list.forEach(function (c) {
       c.pct = c.size > 0 ? Math.min(100, Math.floor(c.signed * 100 / c.size)) : 0;
@@ -91,8 +77,6 @@
   var DEMO = { total: 187, classes: [["א1",21,28],["א2",9,27],["ב1",26,26],["ב2",14,29],["ב3",5,30],["ג1",18,30],["ג2",11,28],["ד1",24,31],["ד2",7,29],["ה1",15,30],["ה2",20,32],["ו1",12,30],["ו2",27,29]].map(function (a) {
     return { name: a[0], signed: a[1], size: a[2], finishedAt: a[1] >= a[2] ? '2026-12-01T08:00:00Z' : '' }; }) };
 
-  var FN = ['נועם כהן','שירה לוי','איתמר פרידמן','מאיה אברהם','יונתן ביטון','תמר שפירא','אורי גולדשטיין','הילה מזרחי','דניאל רוזן','ליאור אזולאי','רותם דהן','אדל קליין','עידו חדד','נועה פרץ','אריאל סגל','מיכל בר','יובל אוחנה','שני וקנין','אלון כץ','גלי מלכה'];
-  DEMO.signers = FN.map(function (n, i) { return { k: 'd' + i, n: n, f: n.split(' ')[0], c: DEMO.classes[i % 13].name }; });
   function load() {
     if (demo) { render(DEMO); return; }
     fetch(S.SCRIPT_URL + (S.SCRIPT_URL.indexOf('?') < 0 ? '?' : '&') + 'action=stats&t=' + Date.now())
@@ -101,7 +85,6 @@
       .catch(function () { $('bars').innerHTML = '<p class="loading">לא הצלחנו לטעון את ההתקדמות. נסו לרענן.</p>'; });
   }
   load();
-  if (demo && /[?&]toast=1/.test(location.search)) setTimeout(function () { DEMO.signers.unshift({ k: 'dx', n: 'איתמה כהן', f: 'איתמה', c: 'ה1' }); render(DEMO); }, 1200);
   if (!demo) setInterval(load, 15000);
 
   /* ---------- לוח חתימה ---------- */
@@ -138,23 +121,21 @@
   }
 
   /* ---------- שליחה ---------- */
+  var lastClass = '';
   function showError(msg) { var e = $('error'); e.textContent = msg; e.hidden = !msg; if (msg) e.scrollIntoView({ block: 'center' }); }
   $('form').addEventListener('submit', function (ev) {
     ev.preventDefault(); showError('');
     var f = ev.target, v = {};
-    ['childFirst', 'childLast', 'parentFirst', 'parentLast', 'phone', 'class', 'website'].forEach(function (k) { v[k] = (f.elements[k].value || '').trim(); });
-    if (!v.childFirst || !v.childLast) return showError('נא למלא שם פרטי ושם משפחה של הילד/ה');
+    ['childFirst', 'childLast', 'class', 'website'].forEach(function (k) { v[k] = (f.elements[k].value || '').trim(); });
+    if (!v.childFirst || !v.childLast) return showError('נא למלא שם פרטי ושם משפחה של הילד');
     if (!v.class) return showError('נא לבחור כיתה');
-    if (!v.parentFirst || !v.parentLast) return showError('נא למלא שם פרטי ושם משפחה של ההורה');
-    var digits = v.phone.replace(/[^\d+]/g, '');
-    if (!/^(\+972|972|0)\d{8,9}$/.test(digits)) return showError('מספר הטלפון לא נראה תקין. לדוגמה: 0501234567');
     if (!hasInk) return showError('נא לחתום בתוך המסגרת');
-    if (!f.elements.agree.checked) return showError('נא לסמן שקראתם ומסכימים לאמנה');
     var btn = $('submitBtn'); btn.disabled = true; btn.textContent = 'שולח…';
-    v.phone = digits; v.signature = exportSig();
+    v.signature = exportSig();
     var done = function (res) {
       btn.disabled = false; btn.textContent = 'שליחת החתימה';
       if (res && res.ok) {
+        lastClass = v.class;
         f.hidden = true; $('thanks').hidden = false;
         $('thanksClass').textContent = res.duplicate ? 'החתימה של ' + v.childFirst + ' כבר קיימת אצלנו, תודה!' : 'כיתה ' + v.class + ' התקדמה בזכותכם 💜';
         $('thanks').scrollIntoView({ block: 'center' });
@@ -169,6 +150,6 @@
   });
 
   $('shareBtn').addEventListener('click', function () {
-    window.open('https://wa.me/?text=' + encodeURIComponent(S.SHARE_TEXT + ' ' + location.href.split('?')[0]), '_blank');
+    window.open('https://wa.me/?text=' + encodeURIComponent(S.SHARE_TEXT + ' ' + location.href.split('?')[0].split('#')[0] + (classNames.indexOf(lastClass) >= 0 ? '?c=' + encodeURIComponent(lastClass) : '')), '_blank');
   });
 })();
