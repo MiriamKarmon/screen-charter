@@ -33,8 +33,12 @@
     if (demo) { render(DEMO); return; }
     if (!cn || !key) return fail('הקישור לא תקין. בקשו את הקישור מהקבוצה של הכיתה.');
     fetch(S.SCRIPT_URL + (S.SCRIPT_URL.indexOf('?') < 0 ? '?' : '&') + 'action=class&c=' + encodeURIComponent(cn) + '&k=' + encodeURIComponent(key) + '&t=' + Date.now())
-      .then(function (r) { return r.json(); }).then(render)
-      .catch(function () { fail('לא הצלחנו לטעון. נסו לרענן.'); });
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var d; try { d = JSON.parse(t); } catch (e) { return fail('השרת החזיר תשובה לא צפויה (בדקו את הרשאות הפריסה ב-Apps Script וש-SCRIPT_URL נכון).'); }
+        try { render(d); } catch (e) { fail('שגיאה בהצגת הדף: ' + (e && e.message)); }
+      })
+      .catch(function () { fail('אין חיבור לשרת. נסו לרענן.'); });
   }
   load();
   if (!demo) setInterval(load, 15000);
