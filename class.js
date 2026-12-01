@@ -20,14 +20,15 @@
     var w = $('classWin'); w.hidden = pct < 100; if (pct >= 100) w.textContent = '🏆 הכיתה הגיעה ל־100%! כל הכבוד!';
     $('classSign').href = 'index.html?c=' + encodeURIComponent(d.name) + '#sign';
     var list = d.families || [], box = $('fams'); box.innerHTML = '';
-    $('famCount').textContent = list.length ? list.length + ' משפחות כבר חתמו, ועוד בדרך' : 'היו הראשונים לחתום!';
+    $('famCount').textContent = d.signed ? d.signed + ' משפחות כבר חתמו, ועוד בדרך' : 'היו הראשונים לחתום!';
     list.forEach(function (f) {
       var c = document.createElement('span'); c.className = 'chip';
-      c.textContent = 'משפחת ' + f.l; var sm = document.createElement('small'); sm.textContent = f.f; c.appendChild(sm); box.appendChild(c);
+      c.textContent = 'משפחת ' + f.l; box.appendChild(c);
     });
-    if (!list.length) box.innerHTML = '<span class="loading">עדיין אין חותמים</span>';
+    if (d.hidden > 0) { var h = document.createElement('span'); h.className = 'chip'; h.textContent = d.hidden === 1 ? (list.length ? 'ועוד משפחה אחת' : 'משפחה אחת') : (list.length ? 'ועוד ' : '') + d.hidden + ' משפחות'; box.appendChild(h); }
+    if (!list.length && !(d.hidden > 0)) box.innerHTML = '<span class="loading">עדיין אין חותמים</span>';
   }
-  var DEMO = { ok: true, name: 'ה1', size: 30, signed: 17, families: ['כהן','לוי','פרידמן','אברהם','ביטון','שפירא','גולדשטיין','מזרחי','רוזן','אזולאי','דהן','קליין','חדד','פרץ','סגל','בר','אוחנה'].map(function (l, i) { return { l: l, f: ['נועם','אורי','יונתן','דניאל','איתמר','עידו'][i % 6] }; }) };
+  var DEMO = { ok: true, name: 'ה1', size: 30, signed: 17, families: ['כהן','לוי','פרידמן','אברהם','ביטון','שפירא','גולדשטיין','מזרחי','רוזן','אזולאי','דהן','קליין','חדד','פרץ','סגל','בר','אוחנה'].map(function (l, i) { return { l: l }; }) };
   function load() {
     if (demo) { render(DEMO); return; }
     if (!cn || !key) return fail('הקישור לא תקין. בקשו את הקישור מהקבוצה של הכיתה.');

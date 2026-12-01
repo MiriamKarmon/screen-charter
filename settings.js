@@ -6,7 +6,7 @@ window.SETTINGS = {
 
   /* הכתובת שמקבלים מ-Google אחרי פרסום הסקריפט (שלב 8 בהוראות).
      כל עוד היא ריקה, האתר מציג נתוני דוגמה ולא שומר חתימות. */
-  SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyURLlrx8NFPe3iHLshRlvn1mMHZRFe0FBzjBwBCt7kC0NE1xlL0EGzop871ySm5hULjA/exec",
+  SCRIPT_URL: "",
 
   SCHOOL_NAME: "ת\"ת ממ\"ד שלום רמת גן",
   TITLE: "עולים בקודש",
@@ -29,7 +29,7 @@ window.SETTINGS = {
   /* המשפט שמופיע מעל כפתור שליחת החתימה */
   SUBMIT_LINE: "אני חותם ויוצר סביבה מוגנת ובטוחה לילדי ולכל הקהילה",
 
-  CHARTER_CLOSING: "בחתימתי אני יוצר סביבה מוגנת ובטוחה לילדי ולכל הקהילה.",
+  CHARTER_CLOSING: "בחתימתי אני מתחייב/ת לפעול לפי האמנה.",
 
   /* הפרס */
   PRIZE_TEXT: "הכיתה הראשונה שמגיעה ל-100% חתימות זוכה בארוחת בוקר משותפת לכל הכיתה! 🥞",
